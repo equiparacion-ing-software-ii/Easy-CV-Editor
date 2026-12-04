@@ -16,8 +16,8 @@ El presente trabajo parte de una aplicación SPA web real heredada (**Easy-CV-Ed
 
 Se propone entonces:&nbsp;
 
-1. Utilizar Docker multi-etapa (multi-stage) para construir imágenes diferenciadas: una imagen para el ambiente de desarrollo y otra independiente para pruebas end-to-end (Cypress).  
-2. Implementar un pipeline CI/CD en GitHub Actions que permita: ejecutar análisis estático (ESLint) y pruebas unitarias/integración (Vitest) en paralelo, compilar el paquete distribuible una única vez en un artefacto inmutable, desplegar Deploy Previews en Netlify para cada Pull Request y publicar automáticamente a producción únicamente tras aprobar el Pull Request e integrar en main.
+1. Utilizar Docker multi-etapa (multi-stage) para construir imágenes diferenciadas: una imagen para el ambiente de desarrollo y otra independiente para pruebas end-to-end (Cypress).
+2. Implementar un pipeline CI/CD en GitHub Actions estructurado en etapas secuenciales (jobs): **Lint** (análisis estático con ESLint) → **Test** (pruebas unitarias y de integración con Vitest) → **Build** (compilar el paquete distribuible una única vez en un artefacto inmutable) → **Deploy** (desplegar "Deploy Previews" en Netlify para cada Pull Request, o publicar automáticamente a producción únicamente tras aprobar el Pull Request e integrar en main).
 
 ### 1.2 Fundamentación
 

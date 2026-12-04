@@ -12,7 +12,7 @@ Repositorio: [https\://github.com/equiparacion-ing-software-ii/Easy-CV-Editor/tr
 
 Dentro del cuerpo de conocimiento de la Ingeniería de Software, **Software Configuration Management (SCM)** abarca la disciplina de controlar la evolución de un sistema asegurando integridad, trazabilidad y reproducibilidad en todo su ciclo de vida (Sommerville). Clásicamente, el SCM se estructura sobre cuatro actividades complementarias: gestión de versiones (*version management*), construcción del sistema (*system building*), gestión de cambios (*change management*) y gestión de entregas (*release management*).
 
-El presente trabajo parte de una aplicación SPA web real heredada (**Easy-CV-Editor / Ressume**), construida con **React 18** y **Vite 5**, que ya contaba con control de versiones en Git y una suite automatizada de pruebas en Vitest y Cypress, pero carecía de las prácticas de **system building** reproducible y **release management**. La ejecución del proyecto dependía de instalaciones locales manuales de Node.js, carecía de análisis estático de código (*linting*) y no existía un flujo automatizado que validara el código antes de integrarlo al repositorio y/o desplegarlo en producción.
+El presente trabajo parte de una aplicación SPA web real heredada (**Easy-CV-Editor / Ressume**), construida con **React 18** y **Vite 5**, que ya contaba con control de versiones en Git y una suite automatizada de pruebas en Vitest y Cypress, pero carecía de prácticas de **system building** reproducible. La ejecución del proyecto dependía de instalaciones locales manuales de Node.js, carecía de análisis estático de código (*linting*) y no existía un flujo automatizado que validara el código antes de integrarlo al repositorio y/o desplegarlo en producción.
 
 Se propone entonces:&nbsp;
 
@@ -24,12 +24,15 @@ Se propone entonces:&nbsp;
 * ***Encapsulación del entorno mediante contenedores (System Building reproducible):** El uso de contenedores Docker permite empaquetar y congelar de forma declarativa el entorno de desarrollo y de ejecución de pruebas end-to-end (Cypress), eliminando la deriva entre la estación de trabajo del desarrollador y el servidor de CI. \[1\]*  
 * ***Integración Continua (CI) y validación temprana:** Sommerville establece que integrar cambios frecuentemente en una rama compartida, acompañados de una construcción automatizada y pruebas en cada integración, permite aislar defectos de forma inmediata. Incorporar análisis estático (ESLint) y pruebas unitarias en paralelo reduce el tiempo de retroalimentación antes de cualquier revisión manual. \[1\]*  
 * ***Entrega Continua (CD) y Release Management:** En la gestión de entregas, Sommerville destaca que un release debe garantizar la integridad y trazabilidad entre lo que se prueba y lo que llega al usuario final. Al compilar la aplicación una única vez para generar un artefacto estático inmutable (y reutilizar ese mismo paquete tanto en los entornos de vista previa como en el despliegue final a producción) se evita recompilar el código fuente entre etapas y se asegura que el producto desplegado sea idéntico al que fué validado por el pipeline. \[1\]*
-
+  
+  
 ### 1.3 Ajuste de alcance respecto de la propuesta inicial
 
 La propuesta original planteaba construir un `Dockerfile` multi-etapa que culminará en una imagen de producción (p. ej. servidor estático Nginx) y publicarla en **GitHub Container Registry (GHCR)**. Al tratarse de una **SPA (Single Page Application) puramente estática** cuyo hosting productivo ya reside en **Netlify**, sin un servidor backend propio en ejecución, se puede hacer el deploy desde el mismo archivo de workflow mediante netlify-cli.
 
 Aplicando el principio **YAGNI (*You Aren't Gonna Need It*)**, se tomó la decisión de **no** publicar una imagen Docker en un registro, sino hacer el deploy mediante las herramientas de despliegue automatizado que ya ofrece Netlify (mediante netlify-cli y configurando el repositorio GitHub).
+
+Gestión de entregas (Release Management) propone varias prácticas que no están en el alcance de este trabajo (versionado semántico , tags de releases con release notes -cambios incluidos en cada entrega-, despliegue basado en los tags de releases, liberación controlada mediante canary deployments, blue/green, rollback automatizado). Se abordan prácticas de Integración Continua (CI) y despliegue automatizado, no se implementa Gestión de Entregas formal.
 
 ---
 

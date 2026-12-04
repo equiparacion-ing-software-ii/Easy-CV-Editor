@@ -22,7 +22,7 @@ Se propone entonces:&nbsp;
 ### 1.2 Fundamentación
 
 * ***Encapsulación del entorno mediante contenedores (System Building reproducible):** El uso de contenedores Docker permite empaquetar y congelar de forma declarativa el entorno de desarrollo y de ejecución de pruebas end-to-end (Cypress), eliminando la deriva entre la estación de trabajo del desarrollador y el servidor de CI. \[1\]*  
-* ***Integración Continua (CI) y validación temprana:** Sommerville establece que integrar cambios frecuentemente en una rama compartida, acompañados de una construcción automatizada y pruebas en cada integración, permite aislar defectos de forma inmediata. Incorporar análisis estático (ESLint) y pruebas unitarias en paralelo reduce el tiempo de retroalimentación antes de cualquier revisión manual. \[1\]*  
+* ***Integración Continua (CI) y validación temprana:** Sommerville establece que integrar cambios frecuentemente en una rama compartida, acompañados de una construcción automatizada y pruebas en cada integración, permite aislar defectos de forma inmediata. Incorporar análisis estático (ESLint) y pruebas unitarias automatizadas reduce el tiempo de retroalimentación antes de cualquier revisión manual. \[1\]*  
 * ***Entrega Continua (CD) y Release Management:** En la gestión de entregas, Sommerville destaca que un release debe garantizar la integridad y trazabilidad entre lo que se prueba y lo que llega al usuario final. Al compilar la aplicación una única vez para generar un artefacto estático inmutable (y reutilizar ese mismo paquete tanto en los entornos de vista previa como en el despliegue final a producción) se evita recompilar el código fuente entre etapas y se asegura que el producto desplegado sea idéntico al que fué validado por el pipeline. \[1\]*
   
   
@@ -138,7 +138,7 @@ docker compose exec app sh -c "npm run lint && npm test && npm run build"
   * **Principio de menor privilegio y concurrencia:** `permissions: contents: read` a nivel global; en `concurrency`, `cancel-in-progress` cancela corridas obsoletas en PRs, pero **jamás** interrumpe un despliegue en curso sobre `main`.  
   * **Runner con caché `npm`:** Para una SPA estática desplegada en Netlify, ejecutar Node 22 nativo con `CYPRESS_INSTALL_BINARY=0` y caché de `~/.npm` reduce drásticamente el tiempo de ejecución frente a construir imágenes Docker dentro del runner.  
   * **Definición de los jobs:**  
-    1. `lint` y `test` corren en paralelo.  
+    1. `lint` y `test` corren secuencialmente (si falla lint, no entra a test).  
     2. `build` (`needs: [lint, test]`) inyecta las variables de compilación `VITE_*` y publica el artefacto `dist/`.  
     3. `deploy_preview` (`needs: [build]`) descarga el artefacto y publica un preview por PR (`--alias="pr-<N>"`) usando `netlify-cli`. Exige que `event_name == 'pull_request'`, lo que evita que corra sobre `push` a `main`.  
     4. `deploy_production` (`needs: [build]`) descarga el mismo artefacto y ejecuta `netlify deploy` en producción.

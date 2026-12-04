@@ -10,7 +10,7 @@ Repositorio: [https\://github.com/equiparacion-ing-software-ii/Easy-CV-Editor/tr
 
 ### 1.1 Contexto dentro de la Ingeniería de Software
 
-Dentro del cuerpo de conocimiento de la Ingeniería de Software, el **Software Configuration Management (SCM)** abarca la disciplina de controlar la evolución de un sistema asegurando integridad, trazabilidad y reproducibilidad en todo su ciclo de vida (Sommerville). Clásicamente, el SCM se estructura sobre cuatro actividades complementarias: gestión de versiones (*version management*), construcción del sistema (*system building*), gestión de cambios (*change management*) y gestión de entregas (*release management*).
+Dentro del cuerpo de conocimiento de la Ingeniería de Software, **Software Configuration Management (SCM)** abarca la disciplina de controlar la evolución de un sistema asegurando integridad, trazabilidad y reproducibilidad en todo su ciclo de vida (Sommerville). Clásicamente, el SCM se estructura sobre cuatro actividades complementarias: gestión de versiones (*version management*), construcción del sistema (*system building*), gestión de cambios (*change management*) y gestión de entregas (*release management*).
 
 El presente trabajo parte de una aplicación SPA web real heredada (**Easy-CV-Editor / Ressume**), construida con **React 18** y **Vite 5**, que ya contaba con control de versiones en Git y una suite automatizada de pruebas en Vitest y Cypress, pero carecía de las prácticas de **system building** reproducible y **release management**. La ejecución del proyecto dependía de instalaciones locales manuales de Node.js, carecía de análisis estático de código (*linting*) y no existía un flujo automatizado que validara el código antes de integrarlo al repositorio y/o desplegarlo en producción.
 

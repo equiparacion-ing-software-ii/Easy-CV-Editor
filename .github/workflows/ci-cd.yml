@@ -18,17 +18,6 @@ env:
    NODE_VERSION: "22"
    CYPRESS_INSTALL_BINARY: "0"
 jobs:
-   test:
-      name: Unit & Integration Tests (Vitest suite)
-      runs-on: ubuntu-latest
-      steps:
-         - uses: actions/checkout@v7
-         - uses: actions/setup-node@v7
-           with:
-              node-version: ${{ env.NODE_VERSION }}
-              cache: "npm"
-         - run: npm ci
-         - run: npm test
    lint:
       name: Lint (ESLint)
       runs-on: ubuntu-latest
@@ -40,9 +29,21 @@ jobs:
               cache: "npm"
          - run: npm ci
          - run: npm run lint
+   test:
+      name: Unit & Integration Tests (Vitest suite)
+      needs: [lint]
+      runs-on: ubuntu-latest
+      steps:
+         - uses: actions/checkout@v7
+         - uses: actions/setup-node@v7
+           with:
+              node-version: ${{ env.NODE_VERSION }}
+              cache: "npm"
+         - run: npm ci
+         - run: npm test
    build:
       name: Build Production Bundle
-      needs: [lint, test]
+      needs: [test]
       runs-on: ubuntu-latest
       environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
       steps:

@@ -138,10 +138,11 @@ docker compose exec app sh -c "npm run lint && npm test && npm run build"
   * **Principio de menor privilegio y concurrencia:** `permissions: contents: read` a nivel global; en `concurrency`, `cancel-in-progress` cancela corridas obsoletas en PRs, pero **jamás** interrumpe un despliegue en curso sobre `main`.  
   * **Runner con caché `npm`:** Para una SPA estática desplegada en Netlify, ejecutar Node 22 nativo con `CYPRESS_INSTALL_BINARY=0` y caché de `~/.npm` reduce drásticamente el tiempo de ejecución frente a construir imágenes Docker dentro del runner.  
   * **Definición de los jobs:**  
-    1. `lint` y `test` corren secuencialmente (si falla lint, no entra a test).  
-    2. `build` (`needs: [lint, test]`) inyecta las variables de compilación `VITE_*` y publica el artefacto `dist/`.  
-    3. `deploy_preview` (`needs: [build]`) descarga el artefacto y publica un preview por PR (`--alias="pr-<N>"`) usando `netlify-cli`. Exige que `event_name == 'pull_request'`, lo que evita que corra sobre `push` a `main`.  
-    4. `deploy_production` (`needs: [build]`) descarga el mismo artefacto y ejecuta `netlify deploy` en producción.
+    1. `lint` verifica que el código escrito sea válido, o falla rápido terminando el workflow.  
+    2. `test` (`needs: [lint]`) sólo ejecuta la suite de tests si el código pasó la etapa anterior sin errores.
+    3. `build` (`needs: [test]`) inyecta las variables de compilación `VITE_*` y publica el artefacto `dist/`.  
+    4. `deploy_preview` (`needs: [build]`) descarga el artefacto y publica un preview por PR (`--alias="pr-<N>"`) usando `netlify-cli`. Exige que `event_name == 'pull_request'`, lo que evita que corra sobre `push` a `main`.  
+    5. `deploy_production` (`needs: [build]`) descarga el mismo artefacto y ejecuta `netlify deploy` en producción.
 
 ![][image2]
 

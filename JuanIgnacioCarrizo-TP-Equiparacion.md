@@ -156,7 +156,7 @@ docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:latest -verbose
 
 &nbsp;
 
-![][image3]
+![alt text](image.png)
 
 ---
 

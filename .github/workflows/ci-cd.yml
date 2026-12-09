@@ -75,7 +75,6 @@ jobs:
          name: preview
          url: ${{ steps.netlify.outputs.deploy_url }}
       steps:
-         - uses: actions/checkout@v7
          - uses: actions/setup-node@v7
            with:
               node-version: ${{ env.NODE_VERSION }}
@@ -101,7 +100,6 @@ jobs:
          name: production
          url: ${{ steps.netlify.outputs.deploy_url }}
       steps:
-         - uses: actions/checkout@v7
          - uses: actions/setup-node@v7
            with:
               node-version: ${{ env.NODE_VERSION }}

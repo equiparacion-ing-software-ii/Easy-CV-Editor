@@ -198,23 +198,20 @@ Un mismo workflow orquesta ambas fases de forma secuencial en el tiempo: primero
 ```mermaid
 flowchart TD
   subgraph phase_pr ["Fase 1: Pull Request hacia main (CI y Preview)"]
-    evPR["Trigger: pull_request a main"] --> concPR["Concurrencia: cancela corridas previas del mismo PR"]
-    concPR --> lintPR["Job lint: Lint (ESLint)"]
-    concPR --> testPR["Job test: Unit & Integration Tests (Vitest suite)"]
-    lintPR -->|needs| buildPR["Job build: environment preview (artefacto dist-bundle)"]
-    testPR -->|needs| buildPR
-    buildPR -->|needs + pull_request| preview["Job deploy_preview: Deploy Preview en Netlify (deploy_production: Skipped)"]
+    evPR["Trigger: pull_request a main"] --> lintPR["Job lint (ESLint)"]
+    lintPR -->|needs| testPR["Job test: Unit & Integration Tests"]
+    testPR -->|needs| buildPR["Job build: environment preview"]
+    buildPR -->|needs| preview["Job deploy_preview: Deploy Preview en Netlify"]
   end
 
   preview --> gate["Verificación humana del Preview, aprobación y Merge a main"]
 
-  subgraph phase_main ["Fase 2: Post-Merge a main (CD a Producción)"]
-    evPush["Trigger: push a main"] --> concMain["Concurrencia: nunca cancela deploy en main"]
-    concMain --> lintMain["Job lint: Lint (ESLint)"]
-    concMain --> testMain["Job test: Unit & Integration Tests (Vitest suite)"]
-    lintMain -->|needs| buildMain["Job build: environment production (artefacto dist-bundle)"]
-    testMain -->|needs| buildMain
-    buildMain -->|needs + push a main| prod["Job deploy_production: Deploy Production en Netlify (deploy_preview: Skipped)"]
+  subgraph phase_main ["Fase 2: Post-Merge (CD a Producción)"]
+    evPush["Trigger: push a main"]
+    evPush --> lintMain["Job lint (ESLint)"]
+    lintMain -->|needs| testMain["Job test: Unit & Integration Tests"]
+    testMain -->|needs| buildMain["Job build: environment production"]
+    buildMain -->|needs| prod["Job deploy_production: Deploy Production en Netlify"]
   end
 
   gate --> evPush

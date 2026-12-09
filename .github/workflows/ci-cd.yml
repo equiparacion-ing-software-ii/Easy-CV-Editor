@@ -18,17 +18,6 @@ env:
    NODE_VERSION: "22"
    CYPRESS_INSTALL_BINARY: "0"
 jobs:
-   test:
-      name: Unit & Integration Tests (Vitest suite)
-      runs-on: ubuntu-latest
-      steps:
-         - uses: actions/checkout@v7
-         - uses: actions/setup-node@v7
-           with:
-              node-version: ${{ env.NODE_VERSION }}
-              cache: "npm"
-         - run: npm ci
-         - run: npm test
    lint:
       name: Lint (ESLint)
       runs-on: ubuntu-latest
@@ -37,12 +26,36 @@ jobs:
          - uses: actions/setup-node@v7
            with:
               node-version: ${{ env.NODE_VERSION }}
-              cache: "npm"
-         - run: npm ci
+         - name: Use node_modules cache
+           id: npm-cache
+           uses: actions/cache@v6
+           with:
+              path: node_modules
+              key: ${{ runner.os }}-node-${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json') }}
+         - if: steps.npm-cache.outputs.cache-hit != 'true'
+           run: npm ci
          - run: npm run lint
+   test:
+      name: Unit & Integration Tests (Vitest suite)
+      needs: [lint]
+      runs-on: ubuntu-latest
+      steps:
+         - uses: actions/checkout@v7
+         - uses: actions/setup-node@v7
+           with:
+              node-version: ${{ env.NODE_VERSION }}
+         - name: Use node_modules cache
+           id: npm-cache
+           uses: actions/cache@v6
+           with:
+              path: node_modules
+              key: ${{ runner.os }}-node-${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json') }}
+         - if: steps.npm-cache.outputs.cache-hit != 'true'
+           run: npm ci
+         - run: npm test
    build:
       name: Build Production Bundle
-      needs: [lint, test]
+      needs: [test]
       runs-on: ubuntu-latest
       environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
       steps:
@@ -50,8 +63,14 @@ jobs:
          - uses: actions/setup-node@v7
            with:
               node-version: ${{ env.NODE_VERSION }}
-              cache: "npm"
-         - run: npm ci
+         - name: Use node_modules cache
+           id: npm-cache
+           uses: actions/cache@v6
+           with:
+              path: node_modules
+              key: ${{ runner.os }}-node-${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json') }}
+         - if: steps.npm-cache.outputs.cache-hit != 'true'
+           run: npm ci
          - run: npm run build
            env:
               VITE_ENABLE_TWO_COLUMN_MODE: ${{ vars.VITE_ENABLE_TWO_COLUMN_MODE }}
@@ -74,7 +93,6 @@ jobs:
          name: preview
          url: ${{ steps.netlify.outputs.deploy_url }}
       steps:
-         - uses: actions/checkout@v7
          - uses: actions/setup-node@v7
            with:
               node-version: ${{ env.NODE_VERSION }}
@@ -100,7 +118,6 @@ jobs:
          name: production
          url: ${{ steps.netlify.outputs.deploy_url }}
       steps:
-         - uses: actions/checkout@v7
          - uses: actions/setup-node@v7
            with:
               node-version: ${{ env.NODE_VERSION }}

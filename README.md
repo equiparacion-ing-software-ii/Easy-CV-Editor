@@ -74,7 +74,7 @@ La aplicación se compila como una SPA estática dentro de la carpeta `dist/`.
 
 ### Build y despliegue automatizado (CI/CD + Netlify)
 
-El flujo definido en `.github/workflows/ci-cd.yml` ejecuta `npm run lint` y `npm test` en paralelo, compila `dist/` una única vez con `npm run build` y publica ese artefacto verificado en Netlify mediante `netlify-cli` (`deploy_preview` en Pull Requests hacia `main` y `deploy_production` al integrar en `main`, utilizando la configuración de `netlify.toml`).
+El flujo definido en `.github/workflows/ci-cd.yml` ejecuta de forma secuencial `npm run lint` (`lint`), `npm test` (`test`) y `npm run build` (`build`) reutilizando el caché de `node_modules` (`actions/cache@v6`), compila `dist/` una única vez en un artefacto inmutable y publica ese artefacto verificado en Netlify mediante `netlify-cli --no-build` (`deploy_preview` en Pull Requests hacia `main` y `deploy_production` al integrar en `main`).
 
 ## Documentación
 
